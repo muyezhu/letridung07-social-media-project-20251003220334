@@ -406,5 +406,41 @@ class GroupTestCase(unittest.TestCase):
         self.assertIn(bytes(f'{self.u2.username}</a>\n                            joined your group <a href="/group/{group.id}">Notify Join Group</a>', 'utf-8'), response_notifs.data)
         self._logout()
 
+    def test_search_for_group(self):
+        # u1 creates two groups
+        self._login(self.u1.email, 'password')
+        self._create_group("Awesome Searchable Group", "This is a group for awesome people.")
+        self._create_group("Another Regular Group", "A different description for testing.")
+        self._logout()
+
+        group1 = Group.query.filter_by(name="Awesome Searchable Group").first()
+        group2 = Group.query.filter_by(name="Another Regular Group").first()
+        self.assertIsNotNone(group1)
+        self.assertIsNotNone(group2)
+
+        # Search for the first group by name
+        response = self.client.get('/search?q=Awesome')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Awesome Searchable Group', response.data)
+        self.assertNotIn(b'Another Regular Group', response.data)
+
+        # Search for the second group by description
+        response = self.client.get('/search?q=different')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b'Awesome Searchable Group', response.data)
+        self.assertIn(b'Another Regular Group', response.data)
+
+        # Search for both using a common word in description
+        response = self.client.get('/search?q=group')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Awesome Searchable Group', response.data)
+        self.assertIn(b'Another Regular Group', response.data)
+
+        # Search for something that doesn't exist
+        response = self.client.get('/search?q=nonexistentqueryxyz')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'No users, posts, or groups found matching your query', response.data)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

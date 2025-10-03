@@ -66,6 +66,7 @@ def search():
     query = request.args.get('q', '').strip()
     users_found = []
     posts_found = []
+    groups_found = []
 
     if query:
         # Search Users by username or email (case-insensitive)
@@ -81,11 +82,20 @@ def search():
             Post.body.ilike(f'%{query}%')
         ).order_by(Post.timestamp.desc()).all()
 
+        # Search Groups by name and description (case-insensitive)
+        groups_found = Group.query.filter(
+            or_(
+                Group.name.ilike(f'%{query}%'),
+                Group.description.ilike(f'%{query}%')
+            )
+        ).all()
+
     return render_template('search_results.html',
                            title=f'Search Results for "{query}"' if query else 'Search',
                            query=query,
                            users=users_found,
-                           posts=posts_found)
+                           posts=posts_found,
+                           groups=groups_found)
 
 
 @main.route('/hashtag/<string:tag_text>')

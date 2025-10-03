@@ -5,6 +5,7 @@ from flask_login import LoginManager # Import LoginManager
 from flask_socketio import SocketIO
 from flask_mail import Mail # Import Mail
 from flask_migrate import Migrate # Import Migrate
+from bootstrap_flask import Bootstrap
 from config import Config
 
 db = SQLAlchemy()
@@ -13,6 +14,7 @@ login_manager = LoginManager() # Initialize LoginManager
 socketio = SocketIO()
 mail = Mail() # Create Mail instance
 migrate = Migrate() # Create Migrate instance
+bootstrap = Bootstrap()
 login_manager.login_view = 'main.login' # Corrected login view
 login_manager.login_message_category = 'info'
 
@@ -27,6 +29,7 @@ def create_app(config_class=Config):
     socketio.init_app(app)
     mail.init_app(app) # Initialize Mail with the app
     migrate.init_app(app, db) # Initialize Migrate with the app and db
+    bootstrap.init_app(app)
 
     from app.routes import main as main_blueprint
     app.register_blueprint(main_blueprint)
